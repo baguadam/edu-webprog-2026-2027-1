@@ -1,0 +1,35 @@
+-- database: ./bands.sqlite
+
+CREATE TABLE bands (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(40) NOT NULL UNIQUE,
+    formation_year INTEGER, 
+    is_active INTEGER DEFAULT 0
+);
+
+INSERT INTO bands (name, formation_year, is_active)
+VALUES ("GNR", 1985, 0);
+
+SELECT name, formation_year FROM bands;
+
+SELECT name, formation_year 
+FROM bands
+WHERE formation_year > 2000;
+
+SELECT * 
+FROM bands
+WHERE NOT is_active;
+
+SELECT * FROM bands
+WHERE name LIKE "%n%";
+
+DELETE FROM bands
+WHERE id=1;
+
+UPDATE bands
+SET formation_year=1990
+WHERE id=2; 
+
+SELECT * FROM bands
+WHERE name LIKE "%k%";
+
