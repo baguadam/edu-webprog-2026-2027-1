@@ -1,24 +1,25 @@
 <?php
 require_once "db.class.php";
 use Webprogramming\Db;
+
 $db = new Db("sqlite:./todos.db");
 $todos = $db->query("SELECT * FROM todos");
-
-$pdo = new PDO("sqlite:./todos.db");
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-try {
-    $stmt = $pdo->query("SELECT * FROM todos");
-    $todos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    
-}
-
 $errors = [];
 $title = "";
 $done = false;
+$message = null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $action = $_POST["action"] ?? "";
+    if (isset($_POST["id"])) {
+        if ($action === "update") {
+            $db->execute("UPDATE todos SET done=1 WHERE id=:id", ["id" => $_POST["id"]]);
+        } elseif ($action === "delete") {
+            $db->execute("DELETE FROM todos WHERE id=:id", ["id" => $_POST["id"]]);
+        }
+    }
+
     $title = trim($_POST["title"] ?? "");
     $done = isset($_POST["done"]);
 
@@ -29,9 +30,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if (count($errors) === 0) {
-        $todos[] = ["title" => $title, "done" => $done];
-        $title = "";
-        $done = false;
+        // $todos[] = ["title" => $title, "done" => $done];
+        try {
+            $db->execute("INSERT INTO todos (title, done, priority) VALUES (:title, :done, :priority)",
+                    ["title" => $title, "done" => $done ? 1 : 0, "priority" => 2]);
+
+            $message = "Created with id " . $db->getLastInsertedId() . "!";
+            $title = "";
+            $done = false;
+        } catch (PDOException $ex) {
+            $errors["db"] = "Error during create!";
+        }
     }
 }
 
@@ -45,10 +54,6 @@ foreach ($todos as $todo) {
 $show = $_GET["show"] ?? "all";
 $q = trim($_GET["q"] ?? "");
 $visible = $db->query("SELECT * FROM todos WHERE title LIKE :q", ["q" => "%$q%"]);
-
-$id = $db->execute("INSERT INTO todos (title) VALUES (:title)", ["title" => "ALMAFA"]);
-
-var_dump($visible);
 
 $LOOKUP_PRIORITY = [ 1 => "Low", 2 => "Normal", 3 => "High" ];
 
@@ -86,6 +91,15 @@ $LOOKUP_PRIORITY = [ 1 => "Low", 2 => "Normal", 3 => "High" ];
             <?php else: ?>
                 <li><?= htmlspecialchars($todo["title"]) ?> (<?= $LOOKUP_PRIORITY[$todo["priority"]]; ?>)</li>
             <?php endif; ?>
+
+            <form method="POST">
+                <input hidden name="id" value="<?= $todo["id"] ?>">
+                <?php if (!$todo["done"]): ?>
+                    <button type="submit" name="action" value="update">Done</button>
+                <?php endif ?>
+                <button type="submit" name="action" value="delete">Delete</button>
+            </form>
+
         <?php endforeach; ?>
         </ul>
     <?php endif; ?>
@@ -100,5 +114,9 @@ $LOOKUP_PRIORITY = [ 1 => "Low", 2 => "Normal", 3 => "High" ];
         </label>
         <button>Add</button>
     </form>
+    <?php if ($message): ?>
+        <span><?= $message ?></span>
+    <?php endif ?>
+
 </body>
 </html>

@@ -1,0 +1,139 @@
+:root {
+    color-scheme: light;
+    --page: #f2f4f7;
+    --surface: #fff;
+    --text: #202936;
+    --muted: #536173;
+    --line: #dce2e9;
+    --accent: #304d72;
+    --accent-hover: #233a58;
+    --success: #25604b;
+    --danger: #983d46;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 1rem/1.6 system-ui, sans-serif;
+}
+
+main {
+    max-width: 46rem;
+    margin: clamp(1rem, 5vw, 3.5rem) auto;
+    width: calc(100% - 2rem);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px #2029360d;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    margin: 1.75rem 0 .75rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+
+p { margin: .75rem 0; }
+
+a {
+    color: var(--accent);
+    text-underline-offset: .2em;
+}
+
+a:hover { color: var(--accent-hover); }
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+li {
+    padding: .8rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+li a { font-weight: 650; }
+
+label {
+    display: block;
+    margin-bottom: .25rem;
+    font-weight: 600;
+}
+
+input:not([type="hidden"]) {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    margin-bottom: 1rem;
+    padding: .55rem .7rem;
+    border: 1px solid #8794a5;
+    border-radius: .45rem;
+    color: inherit;
+    background: var(--surface);
+    font: inherit;
+}
+
+button {
+    padding: .55rem .9rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover { background: var(--accent-hover); }
+
+form[action="logout.php"] button,
+button[value="delete"] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--accent);
+}
+
+button[value="delete"] { color: var(--danger); }
+
+form[action="logout.php"] button:hover,
+button[value="delete"]:hover { background: var(--page); }
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: 1.25rem;
+}
+
+.error {
+    padding: .5rem .75rem;
+    border-radius: .45rem;
+    background: #faeef0;
+    color: var(--danger);
+}
+
+.approved {
+    color: var(--success);
+    font-weight: 600;
+}

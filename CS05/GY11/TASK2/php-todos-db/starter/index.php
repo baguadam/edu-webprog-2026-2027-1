@@ -5,32 +5,22 @@ use Webprogramming\Db;
 $db = new Db("sqlite:./todos.db");
 $todos = $db->query("SELECT * FROM todos");
 
-// $pdo = new PDO("sqlite:./todos.db");
-// $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-// $stmt = $pdo->query("SELECT * FROM todos");
-// $todos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// try {
-//     $stmt = $pdo->query("SELECT * FROM todos");
-//     $todos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-// } catch (PDOException $ex) {
-//     echo $ex;
-// }
-
-var_dump($todos);
 $errors = [];
 $title = "";
 $done = false;
+$message = null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
+    var_dump($_POST);
+
     $action = $_POST["action"] ?? "";
     $id = $_POST["id"] ?? "";
 
-    if ($action === "done") {
+    if ($action === "update") {
         $db->execute("UPDATE todos SET done = 1 WHERE id = :id", ["id" => $id]);
-    } else if ($action === "delete") {
-        
+    } elseif ($action === "delete") {
+        $db->execute("DELETE FROM todos WHERE id=:id", ["id" => $id]);
     }
 
     $title = trim($_POST["title"] ?? "");
@@ -43,9 +33,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if (count($errors) === 0) {
-        $todos[] = ["title" => $title, "done" => $done];
-        $title = "";
-        $done = false;
+        try {
+            $succ = $db->execute("INSERT INTO todos (title, done, priority) VALUES (:title, :done, :priority)",
+                                ["title" => $title, "done" => $done ? 1 : 0, "priority" => 2]);
+
+            if ($succ) {
+                $message = "Created element with ID " . $db->getLastInsertedId();
+            }
+            $title = "";
+            $done = false;
+        } catch (PDOException $pdo) {
+            $errors["dberror"] = "Something went wrong";
+        }
     }
 }
 
@@ -58,13 +57,6 @@ foreach ($todos as $todo) {
 
 $show = $_GET["show"] ?? "all";
 $q = trim($_GET["q"] ?? "");
-
-// $stmt = $pdo->query("SELECT * FROM todos WHERE title LIKE '%$q%'");
-// $visible = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// $stmt = $pdo->prepare("SELECT * FROM todos WHERE title LIKE :q");
-// $stmt->execute(["q" => "%$q%"]);
-// $visible = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $visible = $db->query("SELECT * FROM todos WHERE title LIKE :q", ["q" => "%$q%"]);
 $PRIOERITY_LOOKUP = [1 => "Low", 2 => "Normal", 3 => "High"];
@@ -105,10 +97,11 @@ $PRIOERITY_LOOKUP = [1 => "Low", 2 => "Normal", 3 => "High"];
             <?php endif; ?>
 
             <form method="POST" style="display: inline">
+                <input hidden type="text" name="id" value="<?= $todo["id"] ?>">
                 <?php if(!$todo["done"]): ?>
-                    <input hidden type="text" name="id" value="<?= $todo["id"] ?>">
-                    <button name="action" value="done">Done</button>
+                    <button name="action" value="update">Done</button>
                 <?php endif ?>
+                <button name="action" value="delete">Delete</button>
             </form>
 
         <?php endforeach; ?>
@@ -123,7 +116,11 @@ $PRIOERITY_LOOKUP = [1 => "Low", 2 => "Normal", 3 => "High"];
             <input type="checkbox" name="done" <?= $done ? "checked" : "" ?>>
             already done
         </label>
-        <button>Add</button>
+        <button name="action" value="create">Add</button>
     </form>
+
+    <?php if ($message): ?>
+        <span><?= $message ?></span>
+    <?php endif ?>
 </body>
 </html>

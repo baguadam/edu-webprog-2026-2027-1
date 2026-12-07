@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="270" viewBox="0 0 640 270" role="img" aria-labelledby="title description">
+  <title id="title">A garázsfesztivál adatmodellje</title>
+  <desc id="description">Egy felhasználóhoz nulla vagy több fellépés tartozhat. A performances.user_id idegen kulcs a users.id mezőre mutat.</desc>
+  <rect x="1" y="1" width="638" height="268" rx="16" fill="#f2f4f7" stroke="#dce2e9"/>
+  <g fill="#fff" stroke="#c6d0dc">
+    <rect x="24" y="24" width="220" height="194" rx="10"/>
+    <rect x="396" y="24" width="220" height="220" rx="10"/>
+    <path d="M24 64h220M396 64h220"/>
+  </g>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#202936">
+    <text x="42" y="50" font-weight="bold">users</text>
+    <text x="42" y="89">id</text>
+    <text x="42" y="115">username</text>
+    <text x="42" y="141">display_name</text>
+    <text x="42" y="167">password_hash</text>
+    <text x="42" y="193">role</text>
+    <text x="414" y="50" font-weight="bold">performances</text>
+    <text x="414" y="84">id</text>
+    <text x="414" y="110">user_id</text>
+    <text x="414" y="136">band</text>
+    <text x="414" y="162">title</text>
+    <text x="414" y="188">description</text>
+    <text x="414" y="214">approved</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="bold" font-size="14" fill="#304d72">
+    <text x="226" y="89" text-anchor="end">PK</text>
+    <text x="598" y="84" text-anchor="end">PK</text>
+    <text x="598" y="110" text-anchor="end">FK</text>
+    <text x="258" y="72">1</text>
+    <text x="382" y="94" text-anchor="end">0..N</text>
+  </g>
+  <path d="M396 105H320V84H246m8-5-8 5 8 5" fill="none" stroke="#304d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
