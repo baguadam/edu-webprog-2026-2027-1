@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../db.class.php";
+require_once "./auth.php";
 
 use Webprogramming\Db;
 
@@ -7,20 +8,33 @@ $db = new Db("sqlite:" . __DIR__ . "/../festival.sqlite");
 
 session_start();
 
-// TODO 1: Kérd le a bejelentkezett felhasználót, vagy irányíts át a belépőoldalra.
-$user = null;
-if ($user === null) {
-  exit();
-}
-// TODO 4: Kérd le a fellépést, és ellenőrizd a hozzáférést.
-$performance = null;
+$user = $_SESSION["user"] ?? null;
+authenticate($user);
+
+$id = (int) $_GET["id"] ?? "";
+$performance = $db->query("SELECT * FROM performances WHERE id=:id", ["id" => $id])[0] ?? null;
 if ($performance === null) {
   http_response_code(404);
-  exit("A fellépés nem található.");
+  exit("A fellépés nem található!");
+} elseif (!authorizer($user) && (int) $performance["user_id"] !== (int) $user["id"]) {
+  http_response_code(403);
+  exit("Nincs jogosultságod megtekinteni!");
 }
 
-// TODO 5: Számítsd ki, megjelenhetnek-e a gombok, és kezeld a POST műveleteket.
-$canManage = false;
+$can_manage = authorizer($user) && $performance["approved"] === 0;
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && $can_manage) {
+  $action = $_POST["action"] ?? "";
+  if ($action === "delete") {
+    $db->execute("DELETE FROM performances WHERE id=:id", ["id" => $id]);
+    header("Location: index.php");
+    exit();
+  } elseif ($action === "approve") {
+    $db->execute("UPDATE performances SET approved=1 WHERE id=:id", ["id" => $id]);
+    header("Location: performances.php?id=" . $id);
+  }
+}
+
 ?>
 <!doctype html>
 <html lang="hu">
@@ -40,7 +54,7 @@ $canManage = false;
         <?= $performance["approved"] ? "Jóváhagyva" : "Függőben" ?>
       </p>
 
-      <?php if ($canManage): ?>
+      <?php if ($can_manage): ?>
         <form method="post" class="actions">
           <button type="submit" name="action" value="approve">Jóváhagy</button>
           <button type="submit" name="action" value="delete">Töröl</button>

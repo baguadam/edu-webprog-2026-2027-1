@@ -7,6 +7,21 @@ $db = new Db("sqlite:" . __DIR__ . "/../festival.sqlite");
 
 session_start();
 
+$error = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  $username = $_POST["username"] ?? "";
+  $password = $_POST["password"] ?? "";
+
+  $user = $db->query("SELECT * FROM users WHERE username=:username", ["username" => $username])[0] ?? null;
+  if ($user && password_verify($password, $user["password_hash"])) {
+    $_SESSION["user"] = $user;
+
+    header("Location: index.php");
+    exit();
+  }
+  $error = "Hibás felhaszálónév vagy jelszó!";
+}
+
 ?>
 <!doctype html>
 <html lang="hu">
@@ -32,6 +47,7 @@ session_start();
         <input type="password" id="password" name="password" autocomplete="current-password" />
         <button type="submit">Belépés</button>
       </form>
+
     </main>
   </body>
 </html>
